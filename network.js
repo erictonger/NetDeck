@@ -14,7 +14,7 @@ export function run(bin,args,timeout=10000,input){
     child.stdin.on('error',()=>{});child.stdin.end(input);
   });
 }
-const curl=(args,t,input)=>run('curl',['-q','-sS','--max-time',String((t||9000)/1000),'--connect-timeout','4',...args],(t||9000)+1000,input);
+export const curl=(args,t,input)=>run('curl',['-q','-sS','--max-time',String((t||9000)/1000),'--connect-timeout','4',...args],(t||9000)+1000,input);
 export function terminal(){
   const interfaces=Object.entries(os.networkInterfaces()).flatMap(([name,entries])=>entries.filter(i=>!i.internal).map(i=>({name,family:i.family,address:i.address,cidr:i.cidr})));
   return {system:({darwin:'macOS',win32:'Windows',linux:'Linux'})[os.platform()]||os.platform(),hostname:os.hostname(),interfaces};

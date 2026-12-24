@@ -2,17 +2,34 @@
 
 一页查看电脑的公网出口、网卡地址、网络速度和常用网站的可达性，也可以对指定目标运行 ping、dig、curl。中文界面，MIT 许可，使用 Node.js 标准库与原生网页，无需安装 npm 依赖。
 
-## 快速启动
+## 可以做什么
 
-在**需要测量的那台电脑**安装 Node.js 20 或更高版本，下载源码，在项目目录运行：
+| 遇到的问题 | 在 NetDeck 中查看 |
+| --- | --- |
+| 连接 VPN 后，公网出口变了吗？ | 刷新终端信息，对比公网地址、归属地、运营商和本机网卡地址。 |
+| 是网速慢，还是连接耗时高？ | 测量上传、下载、HTTP 往返耗时和抖动，用中科大节点复测。 |
+| 只有一个网站打不开吗？ | 一次检测 12 个站点，区分连接失败、重定向和 HTTP 错误。 |
+| 目标域名解析到哪里，服务有回应吗？ | 使用 dig 查看 DNS 记录，ping 检查 ICMP 回应，curl 查看 HTTP 响应头及分阶段耗时。 |
+
+## 本机部署
+
+在**需要测量的那台电脑**安装 Git 和 [Node.js](https://nodejs.org/) 20 或更高版本，然后运行：
 
 ```sh
+git clone https://github.com/erictonger/NetDeck.git
+cd NetDeck
 npm start
 ```
 
 打开 http://127.0.0.1:8765 。按 Ctrl+C 停止。端口占用时，在 macOS / Linux 可用 `PORT=8787 npm start`；浏览器地址也改为 8787。服务只监听 IPv4 回环地址。部署在远程服务器或容器内时，结果对应那个运行环境。
 
 系统需要 curl、ping，以及用于 DNS 查询的 dig。macOS 通常自带；Debian / Ubuntu 可以安装 curl、iputils-ping、dnsutils。Windows 需确保 curl.exe 和 ping.exe 在 PATH 中，dig 需另行安装；缺少工具时页面会提示。本项目实测环境为 macOS。
+
+如使用 GitHub 的 **Code → Download ZIP** 下载，解压后进入包含 `package.json` 的目录，直接运行 `npm start`。无需构建、配置 API 密钥或运行 `npm install`。
+
+**验证部署：** 首页应能显示本机系统及网卡。切到 CURL，输入 `http://127.0.0.1:8765/` 并执行；能看到 HTTP 响应头即说明页面和本机命令链路已连通。公网出口、归属地及测速还需要能访问相应外部服务。
+
+**部署到远程主机：** 在主机上按上述方式启动服务，再从自己的电脑运行 `ssh -N -L 8765:127.0.0.1:8765 user@server`（替换 SSH 用户和主机），打开同一回环地址即可查看远程主机的检测结果。需要 Node.js 后端，因此不适用于只托管静态文件的 GitHub Pages。
 
 ## 使用与解读
 
